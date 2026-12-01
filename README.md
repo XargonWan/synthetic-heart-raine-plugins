@@ -21,7 +21,7 @@ One **rolling release** per branch: `develop` is published as `latest-develop` (
 `main` as `latest`. The tag moves to the newest commit and its assets are replaced:
 
 ```
-scarlet-raine-<name>.zip   one extension (code and libraries; its version is in its manifest)
+scarlet-raine-<name>.zip   one extension (code and libraries; its version is the newest `[[changelog]]` entry of its manifest)
 synth-repo.json            the catalog: every extension with version, SHA-256, size, platform, capabilities
 synth-repo.json.sig        the Ed25519 signature over the exact bytes of the catalog
 ```

@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 import pytest
 
+from core.extensions.archive import archive_source_sha256
 from ext_tests import ROOT
 
 _spec = importlib.util.spec_from_file_location("publish_modio", ROOT / "scripts" / "publish_modio.py")
@@ -63,11 +64,14 @@ def build_zip(
     *,
     extra: dict[str, bytes] | None = None,
     body: str = "",
+    notes: tuple[str, ...] = ("Says hello.",),
 ) -> pm.Package:
     publisher, name = ext_id.split("/")
     toml = (
-        f'schema = 1\n[extension]\nid = "{ext_id}"\nname = "{name.title()}"\nversion = "{version}"\n'
-        'description = "Says hello."\nauthor = "Acme"\n[compat]\ncore_api = ">=0.1,<1"\n'
+        f'schema = 1\n[extension]\nid = "{ext_id}"\nname = "{name.title()}"\n'
+        'description = "Says hello."\nauthor = "Acme"\n'
+        f'[[changelog]]\nversion = "{version}"\ndate = "2026-12-01"\nnotes = {list(notes)!r}\n'
+        '[compat]\ncore_api = ">=0.1,<1"\n'
         '[entry]\nmodule = "ext_main"\n[[provides.interfaces]]\nid = "hello"\npaths = ["hello/{chat}"]\n'
         '[permissions]\ncapabilities = ["log", "config"]\n' + body
     )
@@ -82,6 +86,7 @@ def build_zip(
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "core_api": ">=0.1,<1", "platform": "any", "capabilities": ["log", "config"],
         "experimental": False, "authors": ["Acme"],
+        "source_sha256": archive_source_sha256(path),
     }
     return pm.read_package(path, entry)
 
@@ -95,6 +100,19 @@ class TestThePackage:
         assert "log</code>, <code>config" in description  # the capabilities are shown
         assert "mod.io/terms" in description  # the terms are linked wherever content is submitted
         assert len(pm.summary_of(package)) <= pm.SUMMARY_MAX
+
+    def test_the_version_is_the_newest_changelog_entry_and_its_notes_are_published(self, tmp_path: Path) -> None:
+        package = build_zip(tmp_path, version="1.2.0", notes=("Fixed the greeting.", "Faster start."))
+        assert package.version == "1.2.0" and package.notes == ["Fixed the greeting.", "Faster start."]
+        assert pm.changelog_text(package) == "- Fixed the greeting.\n- Faster start."
+        assert "What is new in 1.2.0" in pm.description_of(package)
+        assert "<li>Faster start.</li>" in pm.description_of(package)
+
+    def test_the_file_carries_the_source_hash_and_the_changelog(self, tmp_path: Path) -> None:
+        package = build_zip(tmp_path, version="1.2.0")
+        blob = json.loads(pm.modfile_blob(package))
+        assert blob["source_sha256"] == package.source_sha256 != ""
+        assert blob["changelog"][0]["version"] == "1.2.0"
 
     def test_a_long_summary_is_cut(self, tmp_path: Path) -> None:
         package = build_zip(tmp_path)
@@ -169,11 +187,26 @@ class TestThePlan:
         actions = pm.plan_for(new, self.live(old), GAME_TAGS).actions
         assert actions[0].startswith("upload 1.1.0") and "update the profile" in actions
 
-    def test_other_bytes_under_the_same_version_are_reported_not_uploaded(self, tmp_path: Path) -> None:
+    def test_other_source_under_the_same_version_is_reported_not_uploaded(self, tmp_path: Path) -> None:
         package = build_zip(tmp_path)
         other = build_zip(tmp_path, extra={"extra.txt": b"changed"})
         actions = pm.plan_for(other, self.live(package), GAME_TAGS).actions
         assert len(actions) == 1 and actions[0].startswith("WARNING") and "bump" in actions[0]
+
+    def test_other_libraries_under_the_same_version_are_a_rebuild_not_a_change(self, tmp_path: Path) -> None:
+        package = build_zip(tmp_path, extra={"lib/dep/__init__.py": b"one"})
+        rebuilt = build_zip(tmp_path, extra={"lib/dep/__init__.py": b"two"})
+        assert rebuilt.sha256 != package.sha256 and rebuilt.source_sha256 == package.source_sha256
+        assert pm.plan_for(rebuilt, self.live(package), GAME_TAGS).actions == []
+
+    def test_a_live_file_without_a_source_hash_cannot_be_compared(self, tmp_path: Path) -> None:
+        package = build_zip(tmp_path)
+        live = self.live(package)
+        blob = json.loads(live["modfile"]["metadata_blob"])
+        del blob["source_sha256"]
+        live["modfile"]["metadata_blob"] = json.dumps(blob)
+        other = build_zip(tmp_path, extra={"extra.txt": b"changed"})
+        assert pm.plan_for(other, live, GAME_TAGS).actions == []
 
     def test_tags_follow_the_manifest_and_a_tag_the_game_lacks_is_reported(self, tmp_path: Path) -> None:
         package = build_zip(tmp_path)

@@ -7,7 +7,9 @@ DIST is what ``scripts/build_release.sh`` writes: ``synth-repo.json`` and one zi
 extension. Each package becomes **one mod** of the game, named after the extension id
 (``official/zen`` -> ``official-zen``), created the first time and updated when its
 **version** changes: a new file is uploaded as the active release, with the manifest's
-description and capabilities as the profile. A version already there is left alone.
+description and capabilities as the profile, and the notes of that version as the file's
+changelog. The version is the newest entry of the manifest's ``[[changelog]]``. A version
+already there is left alone; the same version with other source files is only a warning.
 
 Everything is read from the package itself (manifest, ``guide.md``, ``icon.*``,
 ``screenshots/``, a skin's ``preview.png``), so the script works for any extension, not only
@@ -26,8 +28,9 @@ The token never goes to the log. A mod.io user token is valid for a year at most
 answers 401, make a new one and replace the secret.
 
 What the Core reads back (``core/extensions/repo/modio.py``): the active file's
-``metadata_blob`` is a JSON object that describes the package (id, version, SHA-256, Core
-API range, capabilities, ...). Without it a mod is not an extension to SyntH.
+``metadata_blob`` is a JSON object that describes the package (id, version, SHA-256, the hash of
+its source files, the newest changelog entries, Core API range, capabilities, ...). Without it
+a mod is not an extension to SyntH.
 """
 
 from __future__ import annotations
@@ -56,6 +59,9 @@ TERMS_URL = "https://mod.io/terms"
 SUMMARY_MAX = 250
 NAME_MAX = 80
 DESCRIPTION_MAX = 50_000
+CHANGELOG_MAX = 5_000  # the notes of one version, as the file's changelog
+BLOB_RELEASES = 5  # releases kept in the file's metadata blob
+BLOB_MAX = 40_000  # mod.io allows 50 000 characters
 #: One upload this big needs the multipart session API (not implemented: the largest
 #: package of the game is below it).
 UPLOAD_MAX = 500 * 1024 * 1024
@@ -88,8 +94,25 @@ class Package:
         return str(self.manifest["extension"]["id"])
 
     @property
+    def changelog(self) -> list[dict[str, Any]]:
+        """The manifest's ``[[changelog]]``, newest first."""
+        return [e for e in self.manifest.get("changelog") or [] if isinstance(e, dict)]
+
+    @property
     def version(self) -> str:
-        return str(self.manifest["extension"]["version"])
+        """The version is the newest changelog entry (there is no version in ``[extension]``)."""
+        return str(self.changelog[0]["version"])
+
+    @property
+    def notes(self) -> list[str]:
+        """What changed in this version."""
+        return [str(n) for n in self.changelog[0].get("notes") or []]
+
+    @property
+    def source_sha256(self) -> str:
+        """The hash of the package's files without ``lib/``: the same bytes of source, whatever
+        the bundled libraries did between two builds (the zip's own hash changes with them)."""
+        return str(self.entry.get("source_sha256") or "")
 
 
 def mod_name_id(extension_id: str) -> str:
@@ -138,6 +161,9 @@ def modfile_blob(package: Package) -> str:
         "id": package.id,
         "version": package.version,
         "sha256": package.sha256,
+        "source_sha256": package.source_sha256,
+        # The newest releases only: the blob is small, and the catalog shows what is new.
+        "changelog": package.changelog[:BLOB_RELEASES],
         # The size of the zip the Core installs: the file mod.io holds may be that zip inside
         # another (see wrapped()), and then its own size is not this one.
         "size": package.path.stat().st_size,
@@ -149,7 +175,11 @@ def modfile_blob(package: Package) -> str:
     }
     if entry.get("kind") == "skins":
         blob["kind"] = "skins"
-    return json.dumps(blob, separators=(",", ":"))
+    text = json.dumps(blob, separators=(",", ":"))
+    if len(text) > BLOB_MAX:  # a very long changelog: only the newest release travels
+        blob["changelog"] = package.changelog[:1]
+        text = json.dumps(blob, separators=(",", ":"))
+    return text
 
 
 def wrapped(package: Package) -> bytes:
@@ -166,6 +196,12 @@ def wrapped(package: Package) -> bytes:
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         z.write(package.path, arcname=package.path.name)
     return out.getvalue()
+
+
+def changelog_text(package: Package) -> str:
+    """The notes of the version, as the changelog of the file mod.io shows."""
+    text = "\n".join(f"- {n}" for n in package.notes) or package.version
+    return text[:CHANGELOG_MAX]
 
 
 def summary_of(package: Package) -> str:
@@ -186,6 +222,12 @@ def description_of(package: Package) -> str:
         "Add mod.io</i>, then find it in the Catalog. Or download the file here and install it "
         "from <i>Plugins &gt; Installed</i>.</p>",
     ]
+    if package.notes:
+        parts.append(
+            f"<p><b>What is new in {esc(package.version)}:</b></p><ul>"
+            + "".join(f"<li>{esc(n)}</li>" for n in package.notes)
+            + "</ul>"
+        )
     if ext.get("experimental"):
         parts.append("<p><b>Experimental:</b> it may change or break.</p>")
     if capabilities:
@@ -516,13 +558,17 @@ def plan_for(package: Package, existing: dict[str, Any] | None, game_tags: set[s
     if live_version != package.version:
         plan.actions.append(f"upload {package.version} (live: {live_version or 'no file'})")
     else:
+        # The same version: compare the SOURCE of the two, not the zip. The zip's own hash
+        # changes with every build (the bundled libraries drift), so it made a warning out of
+        # a rebuild. A live file without a source hash cannot be compared: it is left alone.
         try:
-            live_sha = json.loads(active.get("metadata_blob") or "{}").get("sha256")
+            live_source = json.loads(active.get("metadata_blob") or "{}").get("source_sha256")
         except ValueError:
-            live_sha = None
-        if live_sha and live_sha != package.sha256:
+            live_source = None
+        if live_source and package.source_sha256 and live_source != package.source_sha256:
             plan.actions.append(
-                f"WARNING: version {package.version} is live with other bytes: bump the version to publish a change"
+                f"WARNING: version {package.version} is live with other source: bump the version "
+                "(add a [[changelog]] entry) to publish a change"
             )
     have_tags = sorted(t["name"] for t in existing.get("tags") or [])
     if sorted(plan.tags) != have_tags and plan.tags:
@@ -576,8 +622,7 @@ def apply(plan: Plan, api: Modio) -> None:
         if package.pictures:
             api.add_media(mod["id"], package.pictures)
     if any(a.startswith(("upload", "create")) for a in plan.actions):
-        changelog = f"{package.version}"
-        api.add_file(mod["id"], package, changelog)
+        api.add_file(mod["id"], package, changelog_text(package))
         print(f"  uploaded {package.path.name} as {package.version}")
     if plan.mod is not None and any(a.startswith(("update", "tags")) for a in plan.actions):
         api.edit_mod(mod["id"], profile_fields(package, plan.tags, creating=False))
