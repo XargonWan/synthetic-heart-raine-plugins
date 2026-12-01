@@ -156,6 +156,38 @@ jobs:
           SYNTH_CORE: ${{ github.workspace }}/synth-core
         run: scripts/build_release.sh "$GITHUB_WORKSPACE/dist"
 
+      - name: Check the versions were bumped
+        env:
+          SYNTH_CORE: ${{ github.workspace }}/synth-core
+          TAG: ${{ steps.channel.outputs.tag }}
+        run: |
+          # The catalog just built is compared with the one that is live: an extension whose
+          # files changed must have a higher version (the newest [[changelog]] entry of its
+          # manifest), otherwise nobody who has it installed is offered the change.
+          live="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/synth-repo.json"
+          set +e
+          result="$(cd "$SYNTH_CORE" && PYTHONPATH="$SYNTH_CORE" uv run --no-project --python 3.12 \
+            --with cryptography --with packaging --with httpx --with pillow \
+            python -m core.extensions.cli check-release "$GITHUB_WORKSPACE/dist" --against "$live" 2>&1)"
+          status=$?
+          set -e
+          echo "$result"
+          if [ "$status" -ne 0 ]; then
+            {
+              echo "## Not published: a version was not bumped"
+              echo
+              echo "An extension changed without a new version, or has no changelog:"
+              echo
+              echo '```'
+              echo "$result"
+              echo '```'
+              echo
+              echo "Add a new entry at the TOP of the \`[[changelog]]\` of its \`synth-extension.toml\` (a higher \`version\`, today's \`date\`, a few \`notes\` saying what changed). The version of an extension is its newest changelog entry, and an installed version is never replaced by the same number."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Version not bumped::see the run summary"
+            exit 1
+          fi
+
       - name: Publish the rolling release
         if: github.event_name != 'pull_request'
         env:

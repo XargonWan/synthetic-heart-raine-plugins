@@ -40,7 +40,7 @@ libraries it needs, built into `lib/`.
 ## Layout
 
 ```
-synth-extension.toml   id, version, [compat] core_api, [entry], [provides], [permissions], [config.*]
+synth-extension.toml   id, [[changelog]] (the version), [compat] core_api, [entry], [provides], [permissions], [config.*]
 ext_main.py            async def main(ctx: Context): runs until ctx.stopping is set
 convert.py             pure functions (parse, shape): the part worth unit tests
 guide.md               setup guide shown in the WebUI
@@ -97,9 +97,31 @@ red.
 
 The pipeline (`.github/workflows/publish.yml`) builds every extension and publishes each as
 `scarlet-raine-<name>.zip` in the rolling release of its branch (`latest-develop` for `develop`,
-`latest` for `main`), with the signed catalog. Bump `version` in the manifest for any change
-that ships: an installed version is never replaced by the same number. The `main` pipeline
+`latest` for `main`), with the signed catalog. The `main` pipeline
 also publishes each extension on mod.io (`scripts/publish_modio.py`, see the README): same
 rule, a version that is already there is left alone. The category tags come from what the
 manifest `provides`; there is nothing to register: a new extension is found by itself.
 Do not commit built packages or catalogs here, and never the publisher key or a mod.io token.
+
+Bump the version for any change that ships: an installed version is never replaced by the same
+number. The version is **not** a key of `[extension]`: it is the newest entry of the manifest's
+`[[changelog]]` (newest first, like a flatpak manifest's releases):
+
+```toml
+[[changelog]]
+version = "0.1.2"
+date = "2026-12-01"
+notes = [
+    "What changed, in a sentence a person can read.",
+]
+
+[[changelog]]
+version = "0.1.1"
+...
+```
+
+A change to an extension's files (its code, manifest or assets; not its `tests/`) adds an entry
+at the TOP with a higher version, today's date and one to a few notes. The notes are shown in the
+catalog and on mod.io. The pipeline compares the catalog it builds with the live one and refuses
+to publish (red run, the reason in the summary) an extension whose files changed under the same
+version, or whose version went down; `ext_tests/` checks the changelog's shape.
