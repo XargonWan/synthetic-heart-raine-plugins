@@ -166,10 +166,9 @@ jobs:
 
           gh release upload "$TAG" dist/* --clobber
 
-          # An extension that is no longer built must not stay in the release.
-          gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
-            [ -e "dist/$name" ] || gh release delete-asset "$TAG" "$name" --yes
-          done
+          # An extension that is no longer built must not stay in the release (uploading only
+          # adds and overwrites). Refuses to run without a finished catalog in dist/.
+          python3 scripts/prune_release.py "$TAG" dist
 
       # After the release, so a mod.io problem (an expired token) never holds the release back;
       # it does turn the run red, so it is noticed. Nothing is changed for a version that is
