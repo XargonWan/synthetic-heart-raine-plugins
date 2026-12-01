@@ -3,9 +3,23 @@ schema = 1
 [extension]
 id = "scarlet-raine/synth_stage"
 name = "SyntH Stage"
-version = "0.1.1"
 description = "A standalone browser client for the SyntH avatar: the 3D stage, chat and voice, served at /stage/."
 author = "Scarlet-Raine"
+
+[[changelog]]
+version = "0.1.2"
+date = "2026-12-01"
+notes = [
+    "The Stage client's sources and its build live inside the extension; they are not part of the package.",
+    "The catalog names the author: Scarlet-Raine.",
+]
+
+[[changelog]]
+version = "0.1.1"
+date = "2026-12-01"
+notes = [
+    "Published before this changelog existed; the history is in the repository.",
+]
 
 [compat]
 core_api = ">=0.1,<1"

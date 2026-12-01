@@ -3,9 +3,15 @@ schema = 1
 [extension]
 id = "scarlet-raine/synth_dashboard"
 name = "Dashboard"
-version = "0.2.0"
 description = "The Dashboard: a card for every installed extension, with the statistics it publishes, and the Core's own."
 author = "Scarlet-Raine"
+
+[[changelog]]
+version = "0.2.0"
+date = "2026-12-01"
+notes = [
+    "Published before this changelog existed; the history is in the repository.",
+]
 
 [compat]
 core_api = ">=0.1,<1"

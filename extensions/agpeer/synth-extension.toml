@@ -3,9 +3,15 @@ schema = 1
 [extension]
 id = "scarlet-raine/agpeer"
 name = "agpeer"
-version = "0.1.0"
 description = "P2P search and downloads through the local agpeer core (Soulseek and torrent/magnet): find files, download them into the configured media root, add magnets, manage transfers, inspect the organized library."
 author = "Scarlet-Raine"
+
+[[changelog]]
+version = "0.1.0"
+date = "2026-12-01"
+notes = [
+    "First release: P2P search and downloads through the local agpeer core (Soulseek and torrent/magnet): find files, download them into the configured media root, add magnets, manage transfers, inspect the organized library.",
+]
 
 [compat]
 core_api = ">=0.1,<1"

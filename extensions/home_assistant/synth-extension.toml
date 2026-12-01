@@ -3,9 +3,15 @@ schema = 1
 [extension]
 id = "scarlet-raine/home_assistant"
 name = "Home Assistant"
-version = "0.1.0"
 description = "Lets the synth see the house and act on it through Home Assistant: entity state and history, service calls, scripts and automations, templates, notifications, camera snapshots, and image generation delegated to an HA script."
 author = "Scarlet-Raine"
+
+[[changelog]]
+version = "0.1.0"
+date = "2026-12-01"
+notes = [
+    "First release: Lets the synth see the house and act on it through Home Assistant: entity state and history, service calls, scripts and automations, templates, notifications, camera snapshots, and image generation delegated to an HA script.",
+]
 
 [compat]
 core_api = ">=0.1,<1"
