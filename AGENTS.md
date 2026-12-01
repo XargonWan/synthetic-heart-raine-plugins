@@ -51,6 +51,14 @@ Look at `scarlet-raine/synth_stage` (a static page) and `scarlet-raine/synth_das
 with a route that reads the Core through the gateway) in `extensions/` here, and at the official
 repository's extensions for the other kinds (an interface, an endpoint, an engine).
 
+## Self-contained
+
+Everything an extension needs is **inside its own folder** `extensions/<name>/`: code, assets,
+tests, and the sources and the build script of any file it ships (a client built into `web/`, say).
+Nothing of it lives at the repository's root or in another extension's folder. What only builds
+the shipped files goes in the extension's `.packignore` (one path per line) so it is not packed:
+`extensions/synth_stage/` keeps its Vue client in `client/` and builds it with `build.sh`.
+
 ## Tests
 
 Test against a real process and a **fake of the outside service** (a fake chat server, a

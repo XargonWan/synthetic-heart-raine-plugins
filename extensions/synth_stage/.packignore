@@ -1,0 +1,3 @@
+# What builds web/ is not part of the package.
+client/
+build.sh

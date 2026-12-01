@@ -55,10 +55,10 @@ A package is verified against the signed catalog before it is unpacked, and inst
 
 1. It checks out the SyntH repository: the packer (`core/extensions`) and the gateway the tests run
    against are there. The extensions are `extensions/` here, and the Stage client's sources are
-   `stage_client/` (a Vue 3 app, with its history).
+   inside its own extension (`extensions/synth_stage/client/`, a Vue 3 app, with its history).
 2. It runs the extensions' tests in SyntH's environment (each extension's own are in its `tests/`
    folder; `ext_tests/` holds what spans several).
-3. `scripts/build_release.sh` builds the Stage client (`scripts/build_stage_client.sh`, Node 22 and pnpm), packs every extension and writes the signed catalog.
+3. `scripts/build_release.sh` builds the Stage client (`extensions/synth_stage/build.sh`, Node 22 and pnpm), packs every extension and writes the signed catalog.
 4. `scripts/verify_release.py` refuses to go on unless the catalog verifies with `public.key`.
 5. It moves the rolling tag, creates or updates the release and uploads the assets.
 6. On mod.io, see `scripts/publish_modio.py`: one mod per extension (skipped without the token).
