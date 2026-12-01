@@ -12,5 +12,5 @@ page, served by SyntH itself at **`/stage/`** (also under `/x/scarlet-raine/synt
 ## Notes
 
 - The client is plain static files; it talks to the same `/api` and `/ws` as the WebUI.
-- The files are built from `frontend/` with `scripts/build_stage_extension.sh`. A
+- The files are built from `stage_client/` with `scripts/build_stage_client.sh`. A
   checkout without a build has no `web/` folder: the page is then a 404.

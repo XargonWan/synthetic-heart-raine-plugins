@@ -4,6 +4,10 @@
 __pycache__/
 # Built Stage client and the libraries the packer builds into each extension
 /extensions/synth_stage/web/
+/stage_client/node_modules/
+/stage_client/dist/
+/stage_client/.pnpm-store
+/stage_client/scripts/voice-settings.png
 /extensions/*/lib/
 .pytest_cache/
 logs/

@@ -3,8 +3,8 @@
 #
 #   SYNTH_CORE=~/gits/Synthetic_Heart scripts/build_release.sh [OUTPUT_DIR]
 #
-# The extensions' sources are in this repository (extensions/). The packer (core/extensions)
-# and the Stage client's sources (frontend/) are in the SyntH repository, checked out at
+# The extensions' sources are in this repository (extensions/), and the Stage client's too
+# (stage_client/). The packer (core/extensions) is in the SyntH repository, checked out at
 # SYNTH_CORE. The output directory (default: dist/) is exactly what the release carries:
 #   scarlet-raine-<name>.zip   one package per extension (its version is in its manifest)
 #   synth-repo.json       the catalog: every package with its SHA-256, size and platform
@@ -25,6 +25,11 @@ DEFAULTS=(scarlet-raine/synth_stage scarlet-raine/synth_dashboard)
 if [ ! -f "$ROOT/extensions/synth_stage/web/index.html" ]; then
   echo "building the Stage client"
   "$CORE/scripts/build_stage_extension.sh" "$ROOT/extensions/synth_stage"
+fi
+
+if [ ! -f "$ROOT/extensions/synth_stage/web/index.html" ]; then
+  echo "building the Stage client"
+  "$ROOT/scripts/build_stage_client.sh"
 fi
 
 sources=()
