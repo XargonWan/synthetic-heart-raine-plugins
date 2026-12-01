@@ -58,7 +58,10 @@ jobs:
           else
             echo "branch=develop" >> "$GITHUB_OUTPUT"
             echo "tag=latest-develop" >> "$GITHUB_OUTPUT"
-            echo "core_ref=develop" >> "$GITHUB_OUTPUT"
+            # The extension platform (core/extensions, the packer, the gateway the tests
+            # run against) is on this branch of the Core until it is merged into develop.
+            # The repository variable SYNTH_CORE_REF overrides it.
+            echo "core_ref=refactor/plugin-system" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Check out this repository
