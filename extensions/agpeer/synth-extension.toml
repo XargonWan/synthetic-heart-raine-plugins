@@ -1,0 +1,75 @@
+schema = 1
+
+[extension]
+id = "scarlet-raine/agpeer"
+name = "agpeer"
+version = "0.1.0"
+description = "P2P search and downloads through the local agpeer core (Soulseek and torrent/magnet): find files, download them into the configured media root, add magnets, manage transfers, inspect the organized library."
+author = "Scarlet-Raine"
+
+[compat]
+core_api = ">=0.1,<1"
+
+[entry]
+module = "ext_main"
+function = "main"
+
+[provides]
+actions = [
+    "agpeer_status",
+    "agpeer_search",
+    "agpeer_search_results",
+    "agpeer_download",
+    "agpeer_add_magnet",
+    "agpeer_searches",
+    "agpeer_stop_search",
+    "agpeer_transfer_files",
+    "agpeer_pause_transfer",
+    "agpeer_resume_transfer",
+    "agpeer_library",
+    "agpeer_postprocess",
+    "agpeer_settings",
+    "agpeer_setting_set",
+    "agpeer_setting_delete",
+    "agpeer_transfer",
+    "agpeer_cancel_transfer",
+    "agpeer_delete_transfer",
+]
+
+[permissions]
+capabilities = ["log", "config", "actions.provide"]
+network = ["127.0.0.1:41000"]  # agpeer's own loopback API; its address is a setting
+
+[python]
+requirements = ["aiohttp>=3.9"]
+
+[config.AGPEER_API_BASE]
+type = "string"
+label = "agpeer API Base URL"
+description = "Base URL of the local agpeer core's REST API (the same /api/v1 the agpeer desktop UI uses)."
+default = "http://127.0.0.1:41000"
+
+[config.AGPEER_TOKEN]
+type = "string"
+label = "agpeer API Token"
+description = "Bearer token for the agpeer core API. Find it in the agpeer core's data directory as the 'token' file (<data_dir>/token). Stored masked; never logged."
+sensitive = true
+
+[config.AGPEER_DOWNLOAD_ROOT]
+type = "string"
+label = "agpeer Download Root"
+description = "The only directory tree agpeer downloads may be directed to (read-write sandbox). Relative 'destination' folders in actions resolve inside this root; anything escaping it is rejected."
+default = "E:\\Media\\Music"
+
+[config.AGPEER_TIMEOUT_SEC]
+type = "int"
+label = "agpeer Request Timeout (s)"
+description = "Per-request timeout for calls to the agpeer core."
+default = 15
+
+[config.AGPEER_ALLOW_DESTRUCTIVE]
+type = "bool"
+label = "agpeer Allow Cancel/Delete"
+description = "When off (default), agpeer_cancel_transfer and agpeer_delete_transfer fail closed — Synth cannot cancel or delete transfers (or their downloaded data)."
+default = false
+

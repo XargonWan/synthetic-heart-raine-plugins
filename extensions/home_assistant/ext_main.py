@@ -17,6 +17,7 @@ without a restart.
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Any
 
 import ha
@@ -24,6 +25,8 @@ from synth_sdk.runtime import Context
 
 #: How often the settings are read and the blocks compared with what the Core holds.
 PUSH_SECONDS = 15.0
+#: What the Core takes in an answer's ``data`` is 64,000 bytes; stay under it.
+MAX_DATA_CHARS = 60_000
 
 #: What a payload field is, where the model benefits from knowing; every other field is "any"
 #: (Home Assistant's own answers are the validation, and the old plugin accepted anything).
@@ -67,6 +70,17 @@ def specs_from(definitions: dict[str, Any], names: tuple[str, ...]) -> dict[str,
     return specs
 
 
+def shrink(value: Any, items: int = 40, chars: int = 600) -> Any:
+    """``value`` cut down: lists to ``items`` entries, text to ``chars`` characters."""
+    if isinstance(value, list):
+        return [shrink(v, items, chars) for v in value[:items]]
+    if isinstance(value, dict):
+        return {k: shrink(v, items, chars) for k, v in value.items()}
+    if isinstance(value, str) and len(value) > chars:
+        return value[:chars] + "..."
+    return value
+
+
 def as_answer(result: dict[str, Any]) -> dict[str, Any]:
     """An action's result as ``actions.provide`` wants it: ``status`` and ``message`` for the
     model, the rest as ``data``, and a picture the extension saved as a file to hand over."""
@@ -83,6 +97,9 @@ def as_answer(result: dict[str, Any]) -> dict[str, Any]:
         # The Core hands the model its own copy: the extension's path means nothing to it.
         data.pop("path")
     if data:
+        if len(json.dumps(data, default=str)) > MAX_DATA_CHARS:
+            data = shrink(data)
+            data["truncated"] = True
         answer["data"] = data
     return answer
 
