@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<style>
+html, body { margin: 0; min-height: 100%; background: var(--bg, #0d0d16); color: var(--text, #f5f5ff);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { padding: 14px; box-sizing: border-box; }
+* { box-sizing: border-box; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bar h1 { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.bar .sub { color: var(--text-soft, #b9badc); font-size: 0.85rem; flex: 1 1 240px; }
+.bar select, .bar button {
+  background: var(--surface, rgba(24, 24, 36, 0.9)); color: inherit; font: inherit; font-size: 0.85rem;
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.18)); border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+.bar button:disabled { opacity: .5; cursor: default; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.card {
+  background: var(--surface, rgba(24, 24, 36, 0.9)); border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: 18px; padding: 14px 16px; min-width: 0;
+}
+.card.off { opacity: .6; }
+.card header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.card .ver { color: var(--text-soft, #b9badc); font-size: 0.78rem; }
+.card .state { margin-left: auto; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.state.running { color: var(--success, #18c98c); }
+.state.stopped { color: var(--warn, #f3c04d); }
+.state.off { color: var(--text-soft, #b9badc); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.chip { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft, rgba(107, 254, 254, 0.16)); }
+.desc { color: var(--text-soft, #b9badc); font-size: 0.8rem; margin: 4px 0 8px; }
+.none { color: var(--text-soft, #b9badc); font-size: 0.8rem; font-style: italic; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+td { padding: 3px 0; border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08)); vertical-align: baseline; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; padding-left: 10px; }
+td.k { word-break: break-word; color: var(--text-soft, #b9badc); }
+.err { color: var(--error, #ff7b93); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Dashboard</h1>
+  <span class="sub" id="sub">What is installed, and what it measures.</span>
+  <label>Period
+    <select id="period">
+      <option value="1">today</option>
+      <option value="3">3 days</option>
+      <option value="7">7 days</option>
+    </select>
+  </label>
+  <button id="refresh" type="button" title="Read the statistics again">🔄</button>
+</div>
+<div class="grid" id="grid" aria-live="polite"></div>
+<script src="theme.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+schema = 1
+
+[extension]
+id = "scarlet-raine/synth_dashboard"
+name = "Dashboard"
+version = "0.2.0"
+description = "The Dashboard: a card for every installed extension, with the statistics it publishes, and the Core's own."
+author = "Scarlet-Raine"
+
+[compat]
+core_api = ">=0.1,<1"
+
+[entry]
+module = "ext_main"
+function = "main"
+
+[provides.web]
+static = "web"
+routes = true
+# The page asks this extension's own route (./api/overview) as the person using the
+# WebUI, which is why it needs the Core's origin: without it there is no session to send.
+# It never calls the Core's /api; what the Core knows reaches it through the gateway.
+same_origin = true
+
+[[provides.ui]]
+slot = "more"
+id = "dashboard"
+title = "Dashboard"
+icon = "🎛️"
+presentation = "frame"   # a whole view under the top bar, not a window
+
+[permissions]
+capabilities = ["log", "web.static", "web.routes", "web.origin", "extensions.list", "stats.read"]
