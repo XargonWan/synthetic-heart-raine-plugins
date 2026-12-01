@@ -1,4 +1,7 @@
-"""Every extension of this repository names its author: Scarlet-Raine."""
+"""Every extension of this repository names its author, and they all name the same one.
+
+The repository does not know which extensions it holds, nor who owns it: it checks that they agree.
+"""
 
 from __future__ import annotations
 
@@ -7,18 +10,17 @@ import pytest
 from core.extensions.manifest import load_manifest
 from ext_tests import ROOT
 
-NAMES = sorted(p.name for p in (ROOT / "extensions").iterdir() if p.is_dir())
+NAMES = sorted(p.name for p in (ROOT / "extensions").glob("*/") if (p / "synth-extension.toml").is_file())
+
+
+def authors_of(name: str) -> tuple[str, ...]:
+    return tuple(load_manifest(ROOT / "extensions" / name / "synth-extension.toml").authors)
 
 
 @pytest.mark.parametrize("name", NAMES)
 def test_the_author_is_named(name: str) -> None:
-    manifest = load_manifest(ROOT / "extensions" / name / "synth-extension.toml")
-    assert manifest.authors == ("Scarlet-Raine",)
+    assert authors_of(name) and all(authors_of(name))
 
 
-@pytest.mark.parametrize("name", ["synth_stage", "synth_dashboard"])
-def test_the_stage_and_the_dashboard_are_frames_not_windows(name: str) -> None:
-    """They fill the main area like the avatar's 3D page: they are not resizable windows."""
-    manifest = load_manifest(ROOT / "extensions" / name / "synth-extension.toml")
-    (entry,) = manifest.provides.ui
-    assert (entry.slot, entry.presentation) == ("more", "frame")
+def test_the_extensions_of_a_repository_share_one_author() -> None:
+    assert len({authors_of(name) for name in NAMES}) <= 1

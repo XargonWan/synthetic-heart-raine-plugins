@@ -7,13 +7,13 @@ The extension repository of **Scarlet-Raine** for [Synthetic Heart](https://gith
 this repository's own key.
 
 It is **not** the official repository. SyntH adds it by itself at the first start, and it is
-removable like any repository you added (Plugins > Repositories); what it installed stays
-installed.
+removable like any repository you added (Plugins > Repositories). Nothing of it is installed on
+its own: you pick what you want.
 
-| Extension | What it does | Installed by default |
-| --- | --- | --- |
-| `scarlet-raine/synth_stage` | The SyntH Stage client (3D avatar, chat, voice) at `/stage/` | yes |
-| `scarlet-raine/synth_dashboard` | The Dashboard: a card per installed extension with the statistics it publishes, and the Core's own, in the More menu | yes |
+| Extension | What it does |
+| --- | --- |
+| `scarlet-raine/synth_stage` | The SyntH Stage client (3D avatar, chat, voice) at `/stage/` |
+| `scarlet-raine/synth_dashboard` | The Dashboard: a card per installed extension with the statistics it publishes, and the Core's own, in the More menu |
 
 ## Releases
 
@@ -57,8 +57,8 @@ A package is verified against the signed catalog before it is unpacked, and inst
    against are there. The extensions are `extensions/` here, and the Stage client's sources are
    inside its own extension (`extensions/synth_stage/client/`, a Vue 3 app, with its history).
 2. It runs the extensions' tests in SyntH's environment (each extension's own are in its `tests/`
-   folder; `ext_tests/` holds what spans several).
-3. `scripts/build_release.sh` builds the Stage client (`extensions/synth_stage/build.sh`, Node 22 and pnpm), packs every extension and writes the signed catalog.
+   folder; `ext_tests/` holds what holds for any extension).
+3. `scripts/build_release.sh` runs the `build.sh` of each extension that has one (the Stage client: Node 22 and pnpm), packs every extension and writes the signed catalog.
 4. `scripts/verify_release.py` refuses to go on unless the catalog verifies with `public.key`.
 5. It moves the rolling tag, creates or updates the release and uploads the assets.
 6. On mod.io, see `scripts/publish_modio.py`: one mod per extension (skipped without the token).
@@ -78,6 +78,5 @@ or leaked key means every installation must be told about a new one. Locally:
 ## Writing an extension
 
 The rules an extension (and an agent writing one) must keep are in [AGENTS.md](AGENTS.md). Add a
-folder to `extensions/`, and its name to `EXTENSIONS` (and its id to `DEFAULTS`, if it is to be
-installed on a first start) in `scripts/build_release.sh`; a new extension also needs its mod.io
-category in `ext_tests/test_modio_publish.py`.
+folder to `extensions/`: the build, the tests and the mod.io category find it by themselves. Nothing here is
+installed by default: only the official repository can have that.

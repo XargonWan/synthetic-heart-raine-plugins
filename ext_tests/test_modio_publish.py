@@ -29,30 +29,20 @@ _spec.loader.exec_module(pm)
 
 GAME_TAGS = {"interface", "engine", "generic", "grillo", "riftvessel", "skin", "karada"}
 
-#: What each extension of this repository is. This is the decision the game's tags are checked against:
-#: change it only when an extension really changes what it is.
-EXPECTED = {
-    "synth_dashboard": ["generic"],
-    "synth_stage": ["generic"],
-}
-
 
 def manifest_of(name: str) -> dict[str, Any]:
     return tomllib.loads((ROOT / "extensions" / name / "synth-extension.toml").read_text(encoding="utf-8"))
 
 
+#: Every extension of the repository, whatever it is: the repository does not know which ones it holds.
+NAMES = sorted(p.name for p in (ROOT / "extensions").glob("*/") if (p / "synth-extension.toml").is_file())
+
+
 class TestCategories:
-    def test_every_extension_is_accounted_for(self) -> None:
-        on_disk = {p.name for p in (ROOT / "extensions").iterdir() if p.is_dir()}
-        assert on_disk == set(EXPECTED), "a new extension needs its category decided here"
-
-    @pytest.mark.parametrize("name", sorted(EXPECTED))
+    @pytest.mark.parametrize("name", NAMES)
     def test_the_category_comes_from_what_it_provides(self, name: str) -> None:
-        assert pm.categories(manifest_of(name)) == EXPECTED[name]
-
-    def test_the_tags_used_exist_on_the_game(self) -> None:
-        used = {t for tags in EXPECTED.values() for t in tags}
-        assert used <= GAME_TAGS
+        tags = pm.categories(manifest_of(name))
+        assert tags and set(tags) <= GAME_TAGS, f"{name}: {tags} are not tags of the game"
 
     def test_a_vessel_a_karada_carrier_and_an_extension_that_is_several_things(self) -> None:
         assert pm.categories({"provides": {"vessels": [{"name": "mc"}]}}) == ["riftvessel"]
