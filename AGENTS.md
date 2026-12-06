@@ -36,6 +36,12 @@ libraries it needs, built into `lib/`.
 9. **No word lists.** Do not detect intent or language with keyword lists; return structured
    values and let the model decide.
 10. **Never block.** Every handler is `async`; a slow call must not stall the event loop.
+11. **Say how safe each setting is.** Every `[config.*]` has `safety = "safe"` or `"unsafe"`, for
+    the day the synth can edit its own settings. `safe`: harmless to change (a place, a language,
+    a time, a bounded interval). `unsafe`: it can reach the system or the outside (a credential,
+    an address, a path, a destination, an allow or deny list, a switch that makes the synth act
+    or lifts a limit, anything sent to a model). When unsure, `unsafe`. A secret is always
+    `unsafe`. `ext_tests/` refuses a setting with no `safety`.
 
 ## Layout
 

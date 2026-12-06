@@ -7,6 +7,13 @@ description = "P2P search and downloads through the local agpeer core (Soulseek 
 author = "Scarlet-Raine"
 
 [[changelog]]
+version = "0.1.1"
+date = "2026-12-06"
+notes = [
+    "Every setting says whether it is safe or unsafe to change, for the day the synth can edit its own settings.",
+]
+
+[[changelog]]
 version = "0.1.0"
 date = "2026-12-01"
 notes = [
@@ -50,30 +57,35 @@ network = ["127.0.0.1:41000"]  # agpeer's own loopback API; its address is a set
 requirements = ["aiohttp>=3.9"]
 
 [config.AGPEER_API_BASE]
+safety = "unsafe"
 type = "string"
 label = "agpeer API Base URL"
 description = "Base URL of the local agpeer core's REST API (the same /api/v1 the agpeer desktop UI uses)."
 default = "http://127.0.0.1:41000"
 
 [config.AGPEER_TOKEN]
+safety = "unsafe"
 type = "string"
 label = "agpeer API Token"
 description = "Bearer token for the agpeer core API. Find it in the agpeer core's data directory as the 'token' file (<data_dir>/token). Stored masked; never logged."
 sensitive = true
 
 [config.AGPEER_DOWNLOAD_ROOT]
+safety = "unsafe"
 type = "string"
 label = "agpeer Download Root"
 description = "The only directory tree agpeer downloads may be directed to (read-write sandbox). Relative 'destination' folders in actions resolve inside this root; anything escaping it is rejected."
 default = "E:\\Media\\Music"
 
 [config.AGPEER_TIMEOUT_SEC]
+safety = "safe"
 type = "int"
 label = "agpeer Request Timeout (s)"
 description = "Per-request timeout for calls to the agpeer core."
 default = 15
 
 [config.AGPEER_ALLOW_DESTRUCTIVE]
+safety = "unsafe"
 type = "bool"
 label = "agpeer Allow Cancel/Delete"
 description = "When off (default), agpeer_cancel_transfer and agpeer_delete_transfer fail closed — Synth cannot cancel or delete transfers (or their downloaded data)."

@@ -7,6 +7,13 @@ description = "Lets the synth see the house and act on it through Home Assistant
 author = "Scarlet-Raine"
 
 [[changelog]]
+version = "0.1.1"
+date = "2026-12-06"
+notes = [
+    "Every setting says whether it is safe or unsafe to change, for the day the synth can edit its own settings.",
+]
+
+[[changelog]]
 version = "0.1.0"
 date = "2026-12-01"
 notes = [
@@ -45,176 +52,206 @@ network = ["homeassistant.local:8123"]  # the operator's own Home Assistant is t
 requirements = ["aiohttp>=3.9"]
 
 [config.HASS_BASE_URL]
+safety = "unsafe"
 type = "string"
 label = "Home Assistant URL"
 description = "Base URL of the Home Assistant instance (http://host:8123)."
 default = "http://192.168.1.25:8123"
 
 [config.HASS_TOKEN]
+safety = "unsafe"
 type = "string"
 label = "Home Assistant Token"
 description = "Long-lived access token from the HA profile page. Stored masked and never logged. The plugin stays disabled while this is empty."
 sensitive = true
 
 [config.HASS_VERIFY_TLS]
+safety = "unsafe"
 type = "bool"
 label = "Verify TLS Certificate"
 description = "Enable only for a https Home Assistant with a valid certificate."
 default = false
 
 [config.HASS_AWARENESS_ENABLED]
+safety = "unsafe"
 type = "bool"
 label = "Inject House State"
 description = "Add a short house-state block (the configured entities) to every prompt."
 default = true
 
 [config.HASS_AWARENESS_ENTITIES]
+safety = "unsafe"
 type = "string"
 label = "House State Entities"
 description = "Comma-separated entity ids or wildcard patterns included in the house-state block."
 default = "sensor.*_temperature,sensor.*_humidity,light.*,switch.*,person.*,cover.*,climate.*,binary_sensor.*"
 
 [config.HASS_AWARENESS_MAX_CHARS]
+safety = "safe"
 type = "int"
 label = "House State Max Characters"
 description = "Hard cap on the injected house-state block."
 default = 1200
 
 [config.HASS_AWARENESS_MAX_AGE_SEC]
+safety = "safe"
 type = "int"
 label = "House State Max Age (s)"
 description = "Omit the block entirely when the cached state is older than this."
 default = 900
 
 [config.HASS_ALLOWED_DOMAINS]
+safety = "unsafe"
 type = "string"
 label = "Allowed Service Domains"
 description = "Comma-separated domains hass_call_service and hass_run_script may address."
 default = "light,switch,climate,media_player,cover,scene,script,automation,input_boolean,input_number,input_select,button,fan,vacuum,notify,counter,timer,weather"
 
 [config.HASS_DENIED_DOMAINS]
+safety = "unsafe"
 type = "string"
 label = "Denied Service Domains"
 description = "Comma-separated domains that are always refused, even if allowed above."
 default = "lock,alarm_control_panel,camera,shell_command,homeassistant,hassio,tts,recorder,frontend,persistent_notification"
 
 [config.HASS_CALL_TIMEOUT_SEC]
+safety = "safe"
 type = "int"
 label = "Service Call Timeout (s)"
 description = "Timeout for ordinary service calls."
 default = 30
 
 [config.HASS_JOB_TIMEOUT_SEC]
+safety = "safe"
 type = "int"
 label = "Job Timeout (s)"
 description = "Timeout for long jobs: scripts with a response, image generation."
 default = 300
 
 [config.HASS_IMAGE_ENABLED]
+safety = "unsafe"
 type = "bool"
 label = "Enable Image Generation"
 description = "Allow Synth to ask Home Assistant to generate images."
 default = true
 
 [config.HASS_IMAGE_SCRIPT]
+safety = "unsafe"
 type = "string"
 label = "Image Script"
 description = "The one HA script Synth calls for images (it picks the engine)."
 default = "script.synth_image"
 
 [config.HASS_IMAGE_ENTITIES]
+safety = "unsafe"
 type = "string"
 label = "Image Styles"
 description = "Style name to ai_task entity map, e.g. 'quick=ai_task.comfyui_quick,hires=ai_task.comfyui_hires'. Used by hass_image_styles and passed to the script as the style name."
 
 [config.HASS_IMAGE_DEFAULT_STYLE]
+safety = "safe"
 type = "string"
 label = "Default Image Style"
 description = "Style used when Synth does not ask for one."
 default = "quick"
 
 [config.HASS_IMAGE_DAILY_CAP]
+safety = "unsafe"
 type = "int"
 label = "Image Generation Daily Cap"
 description = "Maximum images per day (0 = unlimited). Counted across restarts."
 default = 10
 
 [config.HASS_MEDIA_KEEP]
+safety = "safe"
 type = "int"
 label = "Keep Newest Files"
 description = "How many files to keep per cache subfolder."
 default = 50
 
 [config.HASS_MAX_MEDIA_MB]
+safety = "unsafe"
 type = "int"
 label = "Max Download Size (MB)"
 description = "Refuse to download a file larger than this."
 default = 25
 
 [config.HASS_ENABLED]
+safety = "unsafe"
 type = "bool"
 label = "Plugin Enabled"
 description = "Master switch for the whole plugin."
 default = true
 
 [config.HASS_BEAT_AWARENESS_ENABLED]
+safety = "unsafe"
 type = "bool"
 label = "Inject House State On Beats"
 description = "Give Synth the house-state line while she is on one of her own autonomous beats (Grillo). Off by default: beats run without the house unless you switch this on."
 default = false
 
 [config.HASS_BEAT_AWARENESS_BEATS]
+safety = "safe"
 type = "string"
 label = "Beats That Get The House State"
 description = "Comma-separated beat types that receive the house-state line (observer, dream, weekly_review...). Empty means every beat family. Wildcards allowed."
 
 [config.HASS_BEAT_AWARENESS_MAX_CHARS]
+safety = "safe"
 type = "int"
 label = "Beat House State Max Characters"
 description = "Hard cap for the beat house-state line (0 = use the conversation cap)."
 default = 600
 
 [config.HASS_BEAT_ACTIONS_ALLOWED]
+safety = "unsafe"
 type = "bool"
 label = "Allow House Actions On Beats"
 description = "Let Synth change the house (services, scripts, automations, notifications, image generation) while she is on a beat. Off means beats can only read the house."
 default = false
 
 [config.HASS_WEATHER_ENABLED]
+safety = "safe"
 type = "bool"
 label = "Inject Weather From HA"
 description = "Build the weather line from Home Assistant's own weather entity (plus a short hourly forecast) instead of the local wttr.in block."
 default = true
 
 [config.HASS_WEATHER_ENTITY]
+safety = "safe"
 type = "string"
 label = "Home Assistant Weather Entity"
 description = "weather.* entity to read. Empty means the first weather entity HA reports."
 
 [config.HASS_WEATHER_FORECAST_HOURS]
+safety = "safe"
 type = "int"
 label = "Weather Forecast Hours"
 description = "How many hours of hourly forecast to append (0 = none)."
 default = 6
 
 [config.HASS_LOCATION_ENABLED]
+safety = "safe"
 type = "bool"
 label = "Inject House Location From HA"
 description = "Inject the house's real coordinates, timezone and today's sun times from Home Assistant."
 default = true
 
 [config.HASS_LOCATION_LABEL]
+safety = "safe"
 type = "string"
 label = "House Location (rough)"
 description = "A rough place name for the house (a valley, a village, a district). While set, the [House] block names it instead of the exact coordinates, so the synth knows where the household is without carrying the pinpoint. Blank keeps the coordinates."
 
 [config.HASS_TIMEZONE_ENABLED]
+safety = "unsafe"
 type = "bool"
 label = "House Timezone Drives The Clock"
 description = "While HA is connected, read the clock in the timezone from Home Assistant's own configuration. It outranks the core TZ setting, which stays the fallback whenever HA has not been read yet or is down."
 default = true
 
 [config.HASS_CORE_CONFIG_TTL_SEC]
+safety = "safe"
 type = "int"
 label = "House Facts Refresh (seconds)"
 description = "How long HA's own configuration (house coordinates, elevation, timezone) may be reused before it is re-read in the background, so a change made in Home Assistant lands without a restart. 0 = only read on connect."
