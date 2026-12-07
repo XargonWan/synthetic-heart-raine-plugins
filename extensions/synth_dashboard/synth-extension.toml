@@ -7,6 +7,13 @@ description = "The Dashboard: a card for every installed extension, with the sta
 author = "Scarlet-Raine"
 
 [[changelog]]
+version = "0.3.0"
+date = "2026-12-07"
+notes = [
+    "The Control Deck is back: the Dashboard is the one the WebUI had, with a knob, toggle or field for every adjustable setting, the Commands card, the groups and the search. The installed extensions and their statistics are the Extensions view, one button away.",
+]
+
+[[changelog]]
 version = "0.2.1"
 date = "2026-12-07"
 notes = [
@@ -30,9 +37,10 @@ function = "main"
 [provides.web]
 static = "web"
 routes = true
-# The page asks this extension's own route (./api/overview) as the person using the
-# WebUI, which is why it needs the Core's origin: without it there is no session to send.
-# It never calls the Core's /api; what the Core knows reaches it through the gateway.
+# The Control Deck is the WebUI's own Dashboard, so its page calls the WebUI's /api as the
+# person using it (what that session may read or change, it may): that is why it needs the
+# Core's origin. The Extensions view asks only this extension's own route (./api/overview),
+# and what the Core knows about extensions reaches it through the gateway.
 same_origin = true
 
 [[provides.ui]]

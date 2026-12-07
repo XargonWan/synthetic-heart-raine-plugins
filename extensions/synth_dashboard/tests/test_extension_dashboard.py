@@ -153,18 +153,44 @@ def test_the_manifest_reads_through_the_gateway_not_the_core_api() -> None:
     assert (SRC / "guide.md").is_file() and (SRC / "icon.svg").is_file()
 
 
-def test_the_page_asks_only_its_own_extension() -> None:
+def test_the_extensions_view_asks_only_its_own_extension() -> None:
     page = (SRC / "web" / "index.html").read_text(encoding="utf-8")
     script = (SRC / "web" / "dashboard.js").read_text(encoding="utf-8")
     # Relative references only: the page is served under /x/<id>/ and /<alias>/.
     assert 'src="/' not in page and 'href="/' not in page
-    assert 'src="theme.js"' in page and 'src="dashboard.js"' in page
+    for name in ("theme.js", "control_deck.js", "dashboard.js"):
+        assert f'src="{name}"' in page
     # Every request goes to ./api/..., never to the Core's own /api.
     fetched = re.findall(r"fetch\(\s*(['\"])([^'\"]+)\1", script)
     assert fetched and all(url.startswith("./api/") for _, url in fetched)
     assert not re.search(r"['\"]/api/", script)
     # What the server sends is text, never markup.
     assert "innerHTML" not in script and "insertAdjacentHTML" not in script
+    assert "export {" not in script and "\nimport " not in script
+
+
+#: What the Control Deck may ask of the WebUI, as the person using it: the same calls the
+#: Dashboard made before it became an extension, and nothing else.
+DECK_CALLS = {
+    "/api/config",
+    "/api/components",
+    "/api/about",
+    "/api/emotion-state",
+    "/api/components/run",
+    "/api/components/toggle",
+    "/api/agent/run",
+}
+
+
+def test_the_control_deck_calls_only_the_webui_endpoints_it_always_did() -> None:
+    script = (SRC / "web" / "control_deck.js").read_text(encoding="utf-8")
+    called = set(re.findall(r"api(?:Get|Post)\(\s*'(/api/[a-z/_-]+)'", script))
+    assert called == DECK_CALLS
+    # Every request goes through those two helpers, to a path written out in full.
+    assert len(re.findall(r"\bfetch\(", script)) == 2
+    assert not re.search(r"(?<!function )api(?:Get|Post)\(\s*[^'\s]", script)
+    # Questions are asked inside the page, not with the browser's own box.
+    assert "window.confirm" not in script and "window.prompt" not in script
     assert "export {" not in script and "\nimport " not in script
 
 

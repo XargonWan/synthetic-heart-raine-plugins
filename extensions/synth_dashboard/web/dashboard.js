@@ -1,5 +1,5 @@
 /*
- * dashboard.js — a card for every installed extension, with what it measures.
+ * dashboard.js - the Dashboard's Extensions view: a card for every installed extension, with what it measures.
  *
  * The page asks one place: its own extension (./api/overview, a relative URL under
  * /x/<id>/). That extension reads the Core through the gateway; this script never
@@ -122,8 +122,31 @@
             .then(function () { busy = false; refresh.disabled = false; });
     }
 
+    // The two views of the Dashboard: the Control Deck (control_deck.js) and this one.
+    var view = document.getElementById('dash-view');
+    var deck = document.getElementById('deck-view');
+    var panel = document.getElementById('ext-view');
+    var title = document.getElementById('dash-title');
+    var subtitle = document.getElementById('dash-subtitle');
+    var deckOnly = [document.getElementById('dash-search'), document.querySelector('.dash-advanced-toggle')];
+    var showing = false;
+
+    function show(extensions) {
+        showing = extensions;
+        deck.hidden = extensions;
+        panel.hidden = !extensions;
+        deckOnly.forEach(function (node) { if (node) { node.hidden = extensions; } });
+        view.textContent = extensions ? 'Control Deck' : 'Extensions';
+        title.textContent = extensions ? 'Extensions' : 'Control Deck';
+        subtitle.textContent = extensions
+            ? 'What is installed on this SyntH, and what each extension measures.'
+            : 'Knobs, dials & toggles for every adjustable value on this SyntH.';
+        if (extensions) { load(); }
+    }
+
+    view.addEventListener('click', function () { show(!showing); });
     period.addEventListener('change', load);
     refresh.addEventListener('click', load);
-    setInterval(function () { if (!document.hidden) { load(); } }, REFRESH_MS);
-    load();
+    document.getElementById('dash-refresh').addEventListener('click', function () { if (showing) { load(); } });
+    setInterval(function () { if (showing && !document.hidden) { load(); } }, REFRESH_MS);
 })();
