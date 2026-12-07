@@ -7,6 +7,13 @@ description = "Lets the synth see the house and act on it through Home Assistant
 author = "Scarlet-Raine"
 
 [[changelog]]
+version = "0.1.2"
+date = "2026-12-07"
+notes = [
+    "Tuning settings (timeouts, ports, addresses, limits) sit under the collapsed Advanced heading of the page, so the everyday ones stay on top.",
+]
+
+[[changelog]]
 version = "0.1.1"
 date = "2026-12-06"
 notes = [
@@ -66,6 +73,7 @@ description = "Long-lived access token from the HA profile page. Stored masked a
 sensitive = true
 
 [config.HASS_VERIFY_TLS]
+advanced = true
 safety = "unsafe"
 type = "bool"
 label = "Verify TLS Certificate"
@@ -87,6 +95,7 @@ description = "Comma-separated entity ids or wildcard patterns included in the h
 default = "sensor.*_temperature,sensor.*_humidity,light.*,switch.*,person.*,cover.*,climate.*,binary_sensor.*"
 
 [config.HASS_AWARENESS_MAX_CHARS]
+advanced = true
 safety = "safe"
 type = "int"
 label = "House State Max Characters"
@@ -94,6 +103,7 @@ description = "Hard cap on the injected house-state block."
 default = 1200
 
 [config.HASS_AWARENESS_MAX_AGE_SEC]
+advanced = true
 safety = "safe"
 type = "int"
 label = "House State Max Age (s)"
@@ -115,6 +125,7 @@ description = "Comma-separated domains that are always refused, even if allowed 
 default = "lock,alarm_control_panel,camera,shell_command,homeassistant,hassio,tts,recorder,frontend,persistent_notification"
 
 [config.HASS_CALL_TIMEOUT_SEC]
+advanced = true
 safety = "safe"
 type = "int"
 label = "Service Call Timeout (s)"
@@ -122,6 +133,7 @@ description = "Timeout for ordinary service calls."
 default = 30
 
 [config.HASS_JOB_TIMEOUT_SEC]
+advanced = true
 safety = "safe"
 type = "int"
 label = "Job Timeout (s)"
@@ -156,6 +168,7 @@ description = "Style used when Synth does not ask for one."
 default = "quick"
 
 [config.HASS_IMAGE_DAILY_CAP]
+advanced = true
 safety = "unsafe"
 type = "int"
 label = "Image Generation Daily Cap"
@@ -163,6 +176,7 @@ description = "Maximum images per day (0 = unlimited). Counted across restarts."
 default = 10
 
 [config.HASS_MEDIA_KEEP]
+advanced = true
 safety = "safe"
 type = "int"
 label = "Keep Newest Files"
@@ -170,6 +184,7 @@ description = "How many files to keep per cache subfolder."
 default = 50
 
 [config.HASS_MAX_MEDIA_MB]
+advanced = true
 safety = "unsafe"
 type = "int"
 label = "Max Download Size (MB)"
@@ -197,6 +212,7 @@ label = "Beats That Get The House State"
 description = "Comma-separated beat types that receive the house-state line (observer, dream, weekly_review...). Empty means every beat family. Wildcards allowed."
 
 [config.HASS_BEAT_AWARENESS_MAX_CHARS]
+advanced = true
 safety = "safe"
 type = "int"
 label = "Beat House State Max Characters"
@@ -224,6 +240,7 @@ label = "Home Assistant Weather Entity"
 description = "weather.* entity to read. Empty means the first weather entity HA reports."
 
 [config.HASS_WEATHER_FORECAST_HOURS]
+advanced = true
 safety = "safe"
 type = "int"
 label = "Weather Forecast Hours"
@@ -251,6 +268,7 @@ description = "While HA is connected, read the clock in the timezone from Home A
 default = true
 
 [config.HASS_CORE_CONFIG_TTL_SEC]
+advanced = true
 safety = "safe"
 type = "int"
 label = "House Facts Refresh (seconds)"

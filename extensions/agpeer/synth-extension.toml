@@ -7,6 +7,13 @@ description = "P2P search and downloads through the local agpeer core (Soulseek 
 author = "Scarlet-Raine"
 
 [[changelog]]
+version = "0.1.2"
+date = "2026-12-07"
+notes = [
+    "Tuning settings (timeouts, ports, addresses, limits) sit under the collapsed Advanced heading of the page, so the everyday ones stay on top.",
+]
+
+[[changelog]]
 version = "0.1.1"
 date = "2026-12-06"
 notes = [
@@ -57,6 +64,7 @@ network = ["127.0.0.1:41000"]  # agpeer's own loopback API; its address is a set
 requirements = ["aiohttp>=3.9"]
 
 [config.AGPEER_API_BASE]
+advanced = true
 safety = "unsafe"
 type = "string"
 label = "agpeer API Base URL"
@@ -78,6 +86,7 @@ description = "The only directory tree agpeer downloads may be directed to (read
 default = "E:\\Media\\Music"
 
 [config.AGPEER_TIMEOUT_SEC]
+advanced = true
 safety = "safe"
 type = "int"
 label = "agpeer Request Timeout (s)"
@@ -85,6 +94,7 @@ description = "Per-request timeout for calls to the agpeer core."
 default = 15
 
 [config.AGPEER_ALLOW_DESTRUCTIVE]
+advanced = true
 safety = "unsafe"
 type = "bool"
 label = "agpeer Allow Cancel/Delete"
