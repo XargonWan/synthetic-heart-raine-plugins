@@ -36,10 +36,13 @@ body { padding: 14px; box-sizing: border-box; }
 .chip { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft, rgba(107, 254, 254, 0.16)); }
 .desc { color: var(--text-soft, #b9badc); font-size: 0.8rem; margin: 4px 0 8px; }
 .none { color: var(--text-soft, #b9badc); font-size: 0.8rem; font-style: italic; }
-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-td { padding: 3px 0; border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08)); vertical-align: baseline; }
-td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; padding-left: 10px; }
-td.k { word-break: break-word; color: var(--text-soft, #b9badc); }
+.rows { display: flex; flex-direction: column; }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 4px 0;
+  border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08)); font-size: 0.82rem; }
+.row .k { flex: 1 1 120px; min-width: 0; color: var(--text-soft, #b9badc); overflow-wrap: anywhere; }
+.row .name { display: block; }
+.row .labels { display: block; font-size: 0.72rem; opacity: .75; }
+.row .n { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 .err { color: var(--error, #ff7b93); }
 </style>
 </head>

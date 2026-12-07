@@ -51,15 +51,21 @@
         return rows;
     }
 
+    // One line per statistic, each laid out on its own: a long value (a timing) must not take the
+    // width of the names above it. "name{label=value}" shows the labels under the name.
     function table(rows) {
-        var t = el('table');
+        var list = el('div', 'rows');
         rows.forEach(function (row) {
-            var tr = el('tr');
-            tr.appendChild(el('td', 'k', row[0]));
-            tr.appendChild(el('td', 'n', row[1]));
-            t.appendChild(tr);
+            var line = el('div', 'row');
+            var key = el('div', 'k');
+            var open = row[0].indexOf('{');
+            key.appendChild(el('span', 'name', open > 0 ? row[0].slice(0, open) : row[0]));
+            if (open > 0) { key.appendChild(el('span', 'labels', row[0].slice(open + 1).replace(/\}$/, ''))); }
+            line.appendChild(key);
+            line.appendChild(el('div', 'n', row[1]));
+            list.appendChild(line);
         });
-        return t;
+        return list;
     }
 
     function statsBlock(stats) {
