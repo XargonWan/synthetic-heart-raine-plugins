@@ -7,6 +7,13 @@ description = "The Dashboard: a card for every installed extension, with the sta
 author = "Scarlet-Raine"
 
 [[changelog]]
+version = "0.3.1"
+date = "2026-12-08"
+notes = [
+    "The page is laid out as the WebUI laid its Dashboard tab: as tall as the view, with the groups and the cards scrolling on their own, the same font, margins and background.",
+]
+
+[[changelog]]
 version = "0.3.0"
 date = "2026-12-07"
 notes = [
