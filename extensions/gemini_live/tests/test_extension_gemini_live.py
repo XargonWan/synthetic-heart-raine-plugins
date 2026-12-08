@@ -312,8 +312,11 @@ class Rig:
         )
 
     def session(self, **kw: Any) -> LiveSession:
-        async def emit(params: dict[str, Any]) -> None:
-            self.events.append(params)
+        kind_of = {"live.output_audio": "audio", "live.session_state": "state"}
+
+        async def emit(method: str, params: dict[str, Any]) -> None:
+            kind = kind_of.get(method, method.removeprefix("live."))
+            self.events.append({"type": kind, **params})
 
         return LiveSession("s1", system_instruction="persona", tools=kw.pop("tools", []), _emit=emit, **kw)
 
